@@ -19,10 +19,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Hóa đơn. Mọi tài khoản được lập hóa đơn (POST) và xem / in hóa đơn do chính mình lập (GET /{id});
- * danh sách hóa đơn chỉ ADMIN và MANAGER xem được (cấu hình trong SecurityConfig).
- */
 @RestController
 @RequestMapping("/api/invoices")
 public class InvoiceApi {
@@ -72,7 +68,6 @@ public class InvoiceApi {
         return invoices.between(from, to).stream().map(i -> InvoiceDto.of(i, false, Map.of(), names)).toList();
     }
 
-    /** Chi tiết hóa đơn kèm thông tin người bán và số tiền bằng chữ (dùng cho trang in). */
     @GetMapping("/{id}")
     public InvoiceDto get(@PathVariable Long id, Authentication auth) {
         Invoice inv = invoices.findById(id).orElseThrow();
@@ -85,7 +80,6 @@ public class InvoiceApi {
         return InvoiceDto.of(inv, true, settings.all(), names());
     }
 
-    /** Thanh toán: lập hóa đơn, trừ tồn kho, ghi sổ kho. */
     @PostMapping
     public Map<String, Object> checkout(@RequestBody InvoiceService.Request req, Principal p) {
         Invoice inv = service.checkout(req, p.getName());

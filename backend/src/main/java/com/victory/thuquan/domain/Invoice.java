@@ -27,7 +27,6 @@ public class Invoice {
     @Column(length = 30)  private String buyerPhone;
     @Column(length = 30)  private String paymentMethod = "TM/CK";
     @Column(length = 50)  private String buyerAccount;
-    /** Họ tên nhân viên bán hàng tại thời điểm lập hóa đơn (in ở mục "Người bán hàng"). */
     @Column(length = 100)
     private String sellerName;
     private long total;

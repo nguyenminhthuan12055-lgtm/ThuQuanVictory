@@ -17,7 +17,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Dashboard: chỉ ADMIN và MANAGER (cấu hình trong SecurityConfig: /api/dashboard/**). */
 @RestController
 @RequestMapping("/api/dashboard")
 public class DashboardApi {
@@ -35,14 +34,12 @@ public class DashboardApi {
         this.stats = stats; this.slots = slots; this.books = books;
     }
 
-    /** Kỳ so sánh có dữ liệu thật khi kết thúc sau tháng đầu tiên có số liệu bán hàng; ngược lại là "chưa có dữ liệu", không phải số 0. */
     private Compare compare(String label, LocalDate from, LocalDate toExclusive, LocalDate dataStart) {
         StatsService.Total t = stats.totals(from, toExclusive);
         boolean hasData = dataStart != null && toExclusive.isAfter(dataStart);
         return new Compare(label, t.revenue(), t.qty(), hasData);
     }
 
-    /** Khoảng [from, from + days) nhưng không vượt quá hết tháng chứa from (để so sánh cùng kỳ khi tháng ngắn hơn). */
     private static LocalDate capMonth(LocalDate from, int days) {
         LocalDate end = from.plusDays(days), monthEnd = from.plusMonths(1);
         return end.isAfter(monthEnd) ? monthEnd : end;
@@ -51,10 +48,6 @@ public class DashboardApi {
     private static final DateTimeFormatter DMY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter DM = DateTimeFormatter.ofPattern("dd/MM");
 
-    /**
-     * Tình trạng tại ngày được chọn (mặc định hôm nay) và so sánh cùng kỳ: chính ngày đó,
-     * tháng chứa ngày đó (từ ngày 1 đến ngày đó) và năm chứa ngày đó (từ 1/1 đến ngày đó).
-     */
     @GetMapping
     public Map<String, Object> summary(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         LocalDate today = ActivityLogService.today();
@@ -64,14 +57,12 @@ public class DashboardApi {
         LocalDate firstSale = stats.firstSaleDate();
         LocalDate dataStart = firstSale == null ? null : firstSale.withDayOfMonth(1);
 
-        // Ngày: so với ngày hôm trước và cùng thứ của tuần trước
         StatsService.Total d = stats.totals(ref, next);
         Period day = new Period("day", isToday ? "Hôm nay" : "Ngày " + ref.format(DMY), ref.toString(), ref.toString(),
                 d.revenue(), d.qty(), stats.hasImportedSales(ref, next), List.of(
                 compare(isToday ? "Hôm qua" : "Ngày hôm trước (" + ref.minusDays(1).format(DMY) + ")", ref.minusDays(1), ref, dataStart),
                 compare("Cùng thứ tuần trước", ref.minusWeeks(1), ref.minusWeeks(1).plusDays(1), dataStart)));
 
-        // Tháng (từ ngày 1 đến ngày được chọn): so với cùng kỳ tháng trước và cùng kỳ năm trước
         LocalDate mStart = ref.withDayOfMonth(1);
         int mDays = ref.getDayOfMonth();
         StatsService.Total m = stats.totals(mStart, next);
@@ -82,7 +73,6 @@ public class DashboardApi {
                 compare("Cùng kỳ tháng trước", pm, capMonth(pm, mDays), dataStart),
                 compare("Cùng kỳ năm trước", ly, capMonth(ly, mDays), dataStart)));
 
-        // Năm (từ 1/1 đến ngày được chọn): so với cùng kỳ năm trước
         LocalDate yStart = ref.withDayOfYear(1);
         StatsService.Total y = stats.totals(yStart, next);
         LocalDate lyStart = yStart.minusYears(1);
@@ -103,7 +93,6 @@ public class DashboardApi {
         return out;
     }
 
-    /** Doanh thu, số lượng và danh sách sách đã bán trong một ngày bất kỳ. */
     @GetMapping("/day")
     public Map<String, Object> day(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         LocalDate d = date == null ? ActivityLogService.today() : date;
@@ -118,7 +107,6 @@ public class DashboardApi {
         return out;
     }
 
-    /** Biểu đồ 12 tháng: doanh thu và số lượng, lọc theo năm và theo sách. */
     @GetMapping("/monthly")
     public Map<String, Object> monthly(@RequestParam(required = false) Integer year, @RequestParam(required = false) Long bookId) {
         int y = year == null ? ActivityLogService.today().getYear() : year;
@@ -139,7 +127,6 @@ public class DashboardApi {
             "import_qty", new String[]{"Số lượng nhập kho", "quyển"},
             "stock_qty", new String[]{"Tồn kho hiện tại", "quyển"});
 
-    /** Thị phần theo nhà cung cấp. period: all (toàn bộ), year (một năm) hoặc month (một tháng). */
     @GetMapping("/supplier-share")
     public Map<String, Object> supplierShare(@RequestParam(defaultValue = "sold_revenue") String metric,
                                              @RequestParam(defaultValue = "year") String period,
@@ -165,7 +152,6 @@ public class DashboardApi {
         return out;
     }
 
-    /** Khối lượng sách bán theo 11 khung giờ trong tuần, theo từng năm (mặc định: năm hiện tại). */
     @GetMapping("/slots")
     public SlotService.Response slots(@RequestParam(required = false) List<Integer> years) {
         List<Integer> ys = (years == null || years.isEmpty())

@@ -2,7 +2,6 @@ package com.victory.thuquan.security;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-/** Lấy địa chỉ IP của máy khách (ưu tiên header do nginx gắn). */
 public final class ClientIp {
     private ClientIp() {}
 

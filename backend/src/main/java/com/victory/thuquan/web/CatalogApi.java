@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-/** Thể loại sách và nhà cung cấp. */
 @RestController
 @RequestMapping("/api")
 public class CatalogApi {

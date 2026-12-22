@@ -19,7 +19,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** Nhật ký hoạt động: ghi lại ai làm gì, lúc nào (giờ Thành phố Hồ Chí Minh). */
 @Service
 public class ActivityLogService {
     public static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
@@ -43,11 +42,8 @@ public class ActivityLogService {
 
     public static LocalDateTime now() { return LocalDateTime.now(VN); }
     public static LocalDate today() { return LocalDate.now(VN); }
-
-    /** Số tiền dạng 1.234.000 */
     public static String vnd(long n) { return String.format(Locale.GERMANY, "%,d", n); }
 
-    /** Tạo bảng nếu chưa có (bảng này cũng nằm trong database/database.sql). */
     @PostConstruct
     void ensureTable() {
         try {
@@ -63,16 +59,12 @@ public class ActivityLogService {
             System.err.println("[ActivityLog] Không tạo được bảng activity_logs: " + e.getMessage());
         }
     }
-
-    /** Ghi nhật ký cho người đang đăng nhập (lấy từ phiên hiện tại). */
     public void log(String action, String detail) {
         Authentication a = SecurityContextHolder.getContext().getAuthentication();
         String user = a == null ? "" : a.getName();
         String role = a == null ? "" : a.getAuthorities().stream().map(g -> g.getAuthority().replace("ROLE_", "")).findFirst().orElse("");
         logAs(user, role, action, detail);
     }
-
-    /** Ghi nhật ký với tên người dùng chỉ định (dùng khi đăng nhập). Không bao giờ làm hỏng thao tác chính. */
     public void logAs(String username, String role, String action, String detail) {
         try {
             String ip = "";
@@ -115,8 +107,6 @@ public class ActivityLogService {
         out.put("items", items); out.put("total", total == null ? 0 : total); out.put("page", pg); out.put("size", sz);
         return out;
     }
-
-    /** Số lần từng loại thao tác trong bộ lọc (dùng khi xem riêng một tài khoản). */
     public List<Map<String, Object>> summary(String user, LocalDate from, LocalDate to) {
         StringBuilder w = new StringBuilder(" WHERE 1 = 1");
         MapSqlParameterSource p = new MapSqlParameterSource();
@@ -129,8 +119,6 @@ public class ActivityLogService {
     public List<String> actions() {
         return jdbc.getJdbcTemplate().queryForList("SELECT DISTINCT action FROM activity_logs ORDER BY action", String.class);
     }
-
-    /** Lượt đăng nhập, số người dùng và số thao tác: hôm nay và 7 ngày gần nhất (giờ Việt Nam). */
     public Traffic traffic() {
         LocalDate today = today(), first = today.minusDays(6);
         MapSqlParameterSource p = new MapSqlParameterSource().addValue("login", LOGIN).addValue("logout", LOGOUT)
@@ -146,7 +134,7 @@ public class ActivityLogService {
                     byDay.put(d, new DayRow(d.toString(), rs.getLong("logins"), rs.getLong("users"), rs.getLong("actions")));
                 });
         List<DayRow> days = new ArrayList<>();
-        for (int i = 0; i < 7; i++) {   // ngày mới nhất ở đầu danh sách
+        for (int i = 0; i < 7; i++) {   
             LocalDate d = today.minusDays(i);
             days.add(byDay.getOrDefault(d, new DayRow(d.toString(), 0, 0, 0)));
         }

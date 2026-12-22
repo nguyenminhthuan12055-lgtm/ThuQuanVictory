@@ -14,7 +14,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 
-/** Đọc header "Authorization: Bearer <token>", kiểm tra token và tài khoản còn hoạt động. */
 public class JwtAuthFilter extends OncePerRequestFilter {
     private final JwtService jwt;
     private final AppUserRepo users;

@@ -15,13 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
-
-/**
- * Thống kê khối lượng sách bán theo 11 khung giờ trong tuần:
- *  - Thứ 7 - CN: Ca 1 (7h-8h30), Ca 2 (8h30-11h), Ca 3 (13h-15h), Ca 4 (15h-17h): 4 khung
- *  - Ca tối 17h-20h của từng ngày Thứ 2 đến Chủ nhật: 7 khung
- * Tính theo giờ lập hóa đơn (giờ Thành phố Hồ Chí Minh), trừ phần khách đã trả.
- */
 @Service
 public class SlotService {
     public record Slot(String key, String days, String name, String time, LocalTime from, LocalTime to) {}
@@ -40,8 +33,6 @@ public class SlotService {
 
     private final NamedParameterJdbcTemplate jdbc;
     public SlotService(NamedParameterJdbcTemplate jdbc) { this.jdbc = jdbc; }
-
-    /** Khung giờ của một thời điểm, hoặc null nếu nằm ngoài các ca. */
     static String keyOf(LocalDateTime t) {
         DayOfWeek d = t.getDayOfWeek();
         LocalTime x = t.toLocalTime();
@@ -51,16 +42,12 @@ public class SlotService {
         if (!x.isBefore(EVE_FROM) && x.isBefore(EVE_TO)) return "E" + d.getValue();   // 1 = Thứ 2 ... 7 = Chủ nhật
         return null;
     }
-
-    /** Danh sách 11 khung giờ theo thứ tự hiển thị mặc định. */
     private static List<Meta> metas() {
         List<Meta> list = new ArrayList<>();
         for (Slot sl : WEEKEND) list.add(new Meta(sl.key(), sl.days(), sl.name(), sl.time()));
         for (int d = 1; d <= 7; d++) list.add(new Meta("E" + d, DAY_NAME[d], "Ca tối", "17h00 - 20h00"));
         return list;
     }
-
-    /** Số quyển theo 11 khung giờ cho từng năm được yêu cầu (năm không có hóa đơn nào thì hasData = false). */
     public Response compute(List<Integer> requested) {
         Set<Integer> want = new LinkedHashSet<>(requested);
         Map<Integer, Map<String, Long>> qty = new HashMap<>();

@@ -9,8 +9,6 @@ import org.springframework.stereotype.Service;
 import java.io.ByteArrayOutputStream;
 import java.time.LocalDate;
 import java.util.List;
-
-/** Báo cáo "Bảng tổng hợp hoạt động bán sách" theo đúng mẫu Excel của trung tâm. */
 @Service
 public class ReportService {
 
@@ -65,8 +63,6 @@ public class ReportService {
                 rows.stream().mapToLong(Item::profit).sum());
         return new Report(month, year, supplierName, rows, t);
     }
-
-    /** Xuất Excel có công thức giống file mẫu (G=F*C, N=F+H-J, P=K-M, dòng tổng dùng SUM). */
     public byte[] toExcel(Report rep, String parent, String center, String place, String preparer, String director) {
         try (XSSFWorkbook wb = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Sheet sh = wb.createSheet("BÁO CÁO T" + rep.month());
@@ -106,7 +102,7 @@ public class ReportService {
             }
             for (int c : new int[]{0, 1, 2, 3, 4, 15}) sh.addMergedRegion(new CellRangeAddress(4, 5, c, c));
 
-            int first = 7; // dòng Excel (1-based) của sách đầu tiên
+            int first = 7; 
             int rn = 6;
             for (ReportService.Item r : rep.rows()) {
                 int x = rn + 1; // số dòng Excel 1-based
@@ -120,7 +116,7 @@ public class ReportService {
                 formula(row, 13, "F" + x + "+H" + x + "-J" + x, numC); formula(row, 14, "N" + x + "*C" + x, numR);
                 formula(row, 15, "K" + x + "-M" + x, numR);
             }
-            int last = rn; // dòng Excel 1-based của sách cuối
+            int last = rn; 
             Row tot = sh.createRow(rn++);
             put(tot, 0, "TỔNG CỘNG", totL);
             for (int c = 1; c <= 4; c++) put(tot, c, "", totL);

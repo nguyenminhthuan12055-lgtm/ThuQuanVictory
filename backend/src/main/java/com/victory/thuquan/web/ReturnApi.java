@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** Trả sách: chỉ ADMIN và MANAGER (cấu hình trong SecurityConfig). */
 @RestController
 @RequestMapping("/api/returns")
 public class ReturnApi {

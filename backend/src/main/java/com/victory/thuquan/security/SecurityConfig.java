@@ -15,12 +15,6 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-/**
- * Phân quyền theo vai trò:
- *  ADMIN   : tài khoản, cấu hình + toàn bộ chức năng của MANAGER
- *  MANAGER : sách, thể loại, nhà cung cấp, nhập kho, thống kê, báo cáo + chức năng của STAFF
- *  STAFF   : bán hàng (tra cứu sách, lập hóa đơn), xem / in hóa đơn
- */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -32,7 +26,6 @@ public class SecurityConfig {
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/api/auth/login").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                // Nhân viên bán hàng (STAFF) chỉ được: tra cứu sách, lập hóa đơn và xem / in hóa đơn của chính mình
                 .requestMatchers("/api/books/search", "/api/auth/**").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/invoices").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/invoices/*").authenticated()

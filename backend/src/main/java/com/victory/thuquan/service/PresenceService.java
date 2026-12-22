@@ -7,12 +7,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-
-/**
- * Theo dõi người dùng đang hoạt động: mỗi yêu cầu API (và nhịp "ping" 60 giây của giao diện)
- * cập nhật thời điểm hoạt động cuối. Quá WINDOW không có hoạt động thì coi như đã rời đi.
- * Dữ liệu nằm trong bộ nhớ, khởi động lại backend thì tính lại từ đầu.
- */
 @Service
 public class PresenceService {
     public static final Duration WINDOW = Duration.ofMinutes(3);

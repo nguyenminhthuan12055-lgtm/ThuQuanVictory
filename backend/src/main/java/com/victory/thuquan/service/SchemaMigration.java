@@ -3,11 +3,6 @@ package com.victory.thuquan.service;
 import jakarta.annotation.PostConstruct;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
-
-/**
- * Nâng cấp CSDL đã có sang phiên bản mới khi backend khởi động (chạy lại nhiều lần vẫn an toàn).
- * Nội dung tương đương phần "Nâng cấp" trong database/database.sql.
- */
 @Component
 public class SchemaMigration {
     private final JdbcTemplate jdbc;
@@ -16,12 +11,9 @@ public class SchemaMigration {
     @PostConstruct
     void migrate() {
         String[] steps = {
-            // tên người bán in trên hóa đơn
             "IF COL_LENGTH('dbo.invoices', 'seller_name') IS NULL ALTER TABLE dbo.invoices ADD seller_name NVARCHAR(100) NULL",
-            // số lượng khách đã trả trên từng dòng hóa đơn
             "IF COL_LENGTH('dbo.invoice_lines', 'returned_qty') IS NULL "
                 + "ALTER TABLE dbo.invoice_lines ADD returned_qty INT NOT NULL CONSTRAINT df_il_returned DEFAULT 0",
-            // cho phép loại biến động kho RETURN (trả sách)
             "IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'ck_mv_type' AND definition NOT LIKE N'%RETURN%') "
                 + "BEGIN "
                 + "ALTER TABLE dbo.stock_movements DROP CONSTRAINT ck_mv_type; "

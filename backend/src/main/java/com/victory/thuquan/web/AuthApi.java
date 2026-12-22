@@ -59,7 +59,7 @@ public class AuthApi {
         return Map.of("ok", true);
     }
 
-    /** Giao diện gọi mỗi 60 giây để báo "vẫn đang mở trang" (việc ghi nhận nằm trong JwtAuthFilter). */
+    /* Giao diện gọi mỗi 60 giây để báo "vẫn đang mở trang" ( JwtAuthFilter). */
     @PostMapping("/ping")
     public Map<String, Object> ping() { return Map.of("ok", true); }
 

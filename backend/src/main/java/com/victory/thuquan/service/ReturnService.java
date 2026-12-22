@@ -7,8 +7,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
-
-/** Khách trả sách: cộng lại tồn kho, ghi sổ kho (RETURN) để doanh thu và số lượng bán được trừ tương ứng. */
 @Service
 public class ReturnService {
     public record Line(Long invoiceLineId, int qty) {}
@@ -29,8 +27,6 @@ public class ReturnService {
         Invoice inv = invoices.findById(req.invoiceId()).orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hóa đơn"));
         Map<Long, InvoiceLine> byId = new HashMap<>();
         for (InvoiceLine l : inv.getLines()) byId.put(l.getId(), l);
-
-        // gộp theo dòng hóa đơn, bỏ dòng có số lượng 0
         Map<Long, Integer> want = new LinkedHashMap<>();
         if (req.lines() != null) {
             for (Line l : req.lines()) {
@@ -39,8 +35,6 @@ public class ReturnService {
             }
         }
         if (want.isEmpty()) throw new IllegalArgumentException("Chưa nhập số lượng sách cần trả");
-
-        // kiểm tra trước khi ghi bất cứ thứ gì
         for (var e : want.entrySet()) {
             InvoiceLine il = byId.get(e.getKey());
             if (il == null) throw new IllegalArgumentException("Có dòng không thuộc hóa đơn này");
@@ -55,8 +49,6 @@ public class ReturnService {
         r.setInvoice(inv); r.setReason(req.reason() == null || req.reason().isBlank() ? null : req.reason().trim());
         r.setCreatedBy(username);
         r = returns.save(r);
-
-        // khóa sách theo thứ tự id để tránh deadlock
         List<Map.Entry<Long, Integer>> ordered = new ArrayList<>(want.entrySet());
         ordered.sort(Comparator.comparing(e -> byId.get(e.getKey()).getBookId()));
         long total = 0;

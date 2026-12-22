@@ -17,12 +17,6 @@ public class StatsApi {
     private final StatsService stats;
     public StatsApi(StatsService stats) { this.stats = stats; }
 
-    /**
-     * type = day   : một ngày (year, month, day)
-     *        month : một tháng (year, month)
-     *        year  : một năm (year)
-     * Trả về tổng doanh thu, tất cả sách bán được trong kỳ và Top 10 sách bán chạy trong kỳ.
-     */
     @GetMapping
     public Map<String, Object> get(@RequestParam(defaultValue = "day") String type,
                                    @RequestParam(required = false) Integer year,

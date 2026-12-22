@@ -29,13 +29,11 @@ public class InvoiceService {
     @Transactional
     public Invoice checkout(Request req, String username) {
         if (req.lines() == null || req.lines().isEmpty()) throw new IllegalArgumentException("Giỏ hàng đang trống");
-        // gộp các dòng trùng sách, giữ nguyên thứ tự thêm vào giỏ
         Map<Long, Integer> wanted = new LinkedHashMap<>();
         for (Line l : req.lines()) {
             if (l.qty() <= 0) throw new IllegalArgumentException("Số lượng phải lớn hơn 0");
             wanted.merge(l.bookId(), l.qty(), Integer::sum);
         }
-        // khóa theo thứ tự id để tránh deadlock
         Map<Long, Book> locked = new HashMap<>();
         for (Long id : new TreeSet<>(wanted.keySet())) {
             Book b = books.lockById(id).orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sách (id " + id + ")"));

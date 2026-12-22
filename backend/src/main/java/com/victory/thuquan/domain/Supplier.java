@@ -10,7 +10,6 @@ public class Supplier {
     private Long id;
     @Column(nullable = false, unique = true, length = 150)
     private String name;
-    /** Tiền tố dùng để tự sinh mã sách, ví dụ FH -> FH0001 */
     @Column(nullable = false, length = 10)
     private String codePrefix = "S";
 }

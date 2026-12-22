@@ -8,14 +8,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-/**
- * Thống kê doanh thu và số lượng bán, lấy từ sổ kho (gồm cả số liệu bán đã nhập từ Excel).
- * Trả sách (RETURN) được trừ vào doanh thu và số lượng bán.
- */
 @Service
 public class StatsService {
-    /** Điều kiện chung: các biến động kho tính vào bán hàng. */
     private static final String SOLD = "move_type IN ('SALE','RETURN')";
 
     public record Total(long revenue, long qty) {}
@@ -29,14 +23,12 @@ public class StatsService {
         return new MapSqlParameterSource().addValue("f", from).addValue("t", to);
     }
 
-    /** Doanh thu và số lượng bán trong [from, to). */
     public Total totals(LocalDate from, LocalDate toExclusive) {
         return jdbc.queryForObject("SELECT COALESCE(SUM(-qty * sale_price),0) AS revenue, COALESCE(SUM(-qty),0) AS qty "
                         + "FROM stock_movements WHERE " + SOLD + " AND move_date >= :f AND move_date < :t",
                 range(from, toExclusive), (rs, n) -> new Total(rs.getLong("revenue"), rs.getLong("qty")));
     }
 
-    /** Ngày bán hàng đầu tiên trong sổ kho (null nếu chưa có), dùng để biết kỳ so sánh có dữ liệu hay không. */
     public LocalDate firstSaleDate() {
         return jdbc.getJdbcTemplate().query("SELECT MIN(move_date) FROM stock_movements WHERE " + SOLD, rs -> {
             if (!rs.next()) return null;
@@ -45,7 +37,6 @@ public class StatsService {
         });
     }
 
-    /** Trong [from, to) có số liệu bán nhập từ file Excel (không gắn với hóa đơn nào) hay không. */
     public boolean hasImportedSales(LocalDate from, LocalDate toExclusive) {
         Long n = jdbc.queryForObject("SELECT COUNT(*) FROM stock_movements WHERE move_type = 'SALE' AND invoice_id IS NULL "
                 + "AND move_date >= :f AND move_date < :t", range(from, toExclusive), Long.class);
@@ -60,7 +51,6 @@ public class StatsService {
         return v == null ? 0 : v;
     }
 
-    /** Tất cả sách bán được trong khoảng [from, to): mã, tên, số lượng, doanh thu (sắp theo mã sách). */
     public List<Map<String, Object>> soldBooks(LocalDate from, LocalDate to) {
         return jdbc.queryForList("SELECT b.code AS code, b.name AS name, SUM(-m.qty) AS qty, SUM(-m.qty * m.sale_price) AS revenue "
                         + "FROM stock_movements m JOIN books b ON b.id = m.book_id "
@@ -75,11 +65,6 @@ public class StatsService {
                         + "GROUP BY b.id, b.code, b.name HAVING SUM(-m.qty) > 0 ORDER BY qty DESC, revenue DESC", range(from, to));
     }
 
-    /**
-     * Thị phần theo nhà cung cấp. metric: sold_revenue (doanh thu bán), sold_qty (số lượng bán),
-     * import_value (giá trị nhập = số lượng nhập x giá nhập hiện tại), import_qty (số lượng nhập), stock_qty (tồn kho hiện tại).
-     * Trừ stock_qty, các chỉ tiêu tính trong khoảng [from, to).
-     */
     public List<ShareRow> supplierShare(String metric, LocalDate from, LocalDate to) {
         String sql;
         if ("stock_qty".equals(metric)) {
@@ -102,7 +87,6 @@ public class StatsService {
         return jdbc.query(sql, range(from, to), (rs, n) -> new ShareRow(rs.getLong("id"), rs.getString("name"), rs.getLong("v")));
     }
 
-    /** Doanh thu và số lượng của 12 tháng trong năm, có thể lọc theo một cuốn sách (bookId = null: tất cả sách). */
     public List<MonthRow> monthly(int year, Long bookId) {
         MapSqlParameterSource p = range(LocalDate.of(year, 1, 1), LocalDate.of(year + 1, 1, 1));
         String sql = "SELECT MONTH(move_date) AS m, COALESCE(SUM(-qty * sale_price),0) AS revenue, COALESCE(SUM(-qty),0) AS qty "

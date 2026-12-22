@@ -52,8 +52,6 @@ public class BookService {
         }
         return b;
     }
-
-    /** Xóa nếu chưa phát sinh giao dịch, ngược lại chỉ ngừng kinh doanh. */
     @Transactional
     public boolean delete(Long id) {
         Book b = books.findById(id).orElseThrow();

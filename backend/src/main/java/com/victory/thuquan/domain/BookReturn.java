@@ -7,7 +7,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Phiếu trả sách: khách trả lại sách đã mua theo một hóa đơn. */
 @Entity @Table(name = "book_returns")
 @Getter @Setter @NoArgsConstructor
 public class BookReturn {

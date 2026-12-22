@@ -11,7 +11,6 @@ import java.util.Map;
 
 @Service
 public class SettingService {
-    /** key -> {nhãn, giá trị mặc định} */
     public static final Map<String, String[]> DEFS = new LinkedHashMap<>();
     static {
         DEFS.put("org.parent",     new String[]{"Đơn vị chủ quản (đầu báo cáo)", "ĐẠI HỌC TRÀ VINH"});

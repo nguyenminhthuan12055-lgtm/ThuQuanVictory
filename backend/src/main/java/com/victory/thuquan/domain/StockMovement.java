@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
 
-/** Sổ kho: OPENING (tồn đầu), IMPORT (nhập, qty dương), SALE (bán, qty âm). */
 @Entity @Table(name = "stock_movements", indexes = {
         @Index(name = "ix_mv_book", columnList = "book_id"),
         @Index(name = "ix_mv_date", columnList = "move_date")})
@@ -20,7 +19,6 @@ public class StockMovement {
     private String moveType;
     @Column(nullable = false)
     private int qty;
-    /** Giá bán tại thời điểm bán (chỉ dùng cho SALE) */
     private long salePrice;
     private Long invoiceId;
     private Long receiptId;

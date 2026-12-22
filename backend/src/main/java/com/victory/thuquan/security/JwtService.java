@@ -29,7 +29,6 @@ public class JwtService {
                 .compact();
     }
 
-    /** Trả về tên đăng nhập nếu token hợp lệ, ngược lại ném exception. */
     public String username(String token) {
         return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload().getSubject();
     }

@@ -5,9 +5,7 @@ GO
 USE ThuQuanVictory;
 GO
 
-/* ========================= 2. TẠO BẢNG ============================= */
 
--- 2.1 Tài khoản đăng nhập 
 IF OBJECT_ID(N'dbo.app_users', N'U') IS NULL
 CREATE TABLE dbo.app_users (
     id            BIGINT IDENTITY(1,1) CONSTRAINT pk_app_users PRIMARY KEY,
@@ -19,7 +17,6 @@ CREATE TABLE dbo.app_users (
 );
 GO
 
--- 2.2 Thể loại sách
 IF OBJECT_ID(N'dbo.categories', N'U') IS NULL
 CREATE TABLE dbo.categories (
     id   BIGINT IDENTITY(1,1) CONSTRAINT pk_categories PRIMARY KEY,
@@ -27,7 +24,6 @@ CREATE TABLE dbo.categories (
 );
 GO
 
--- 2.3 Nhà cung cấp 
 IF OBJECT_ID(N'dbo.suppliers', N'U') IS NULL
 CREATE TABLE dbo.suppliers (
     id          BIGINT IDENTITY(1,1) CONSTRAINT pk_suppliers PRIMARY KEY,
@@ -36,7 +32,6 @@ CREATE TABLE dbo.suppliers (
 );
 GO
 
--- 2.4 Sách
 IF OBJECT_ID(N'dbo.books', N'U') IS NULL
 CREATE TABLE dbo.books (
     id           BIGINT IDENTITY(1,1) CONSTRAINT pk_books PRIMARY KEY,
@@ -57,7 +52,6 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_books_supplier' AND o
     CREATE INDEX ix_books_supplier ON dbo.books(supplier_id);
 GO
 
--- 2.5 Phiếu nhập kho
 IF OBJECT_ID(N'dbo.receipts', N'U') IS NULL
 CREATE TABLE dbo.receipts (
     id           BIGINT IDENTITY(1,1) CONSTRAINT pk_receipts PRIMARY KEY,
@@ -80,7 +74,6 @@ CREATE TABLE dbo.receipt_lines (
 );
 GO
 
--- 2.6 Hóa đơn bán hàng (ký hiệu + số hóa đơn là duy nhất)
 IF OBJECT_ID(N'dbo.invoices', N'U') IS NULL
 CREATE TABLE dbo.invoices (
     id             BIGINT IDENTITY(1,1) CONSTRAINT pk_invoices PRIMARY KEY,
@@ -97,7 +90,7 @@ CREATE TABLE dbo.invoices (
     buyer_account  NVARCHAR(50)  NULL,
     total          BIGINT        NOT NULL CONSTRAINT df_invoices_total DEFAULT 0,
     created_by     NVARCHAR(50)  NULL,
-    seller_name    NVARCHAR(100) NULL,   -- họ tên nhân viên bán hàng, in trên hóa đơn
+    seller_name    NVARCHAR(100) NULL,   
     CONSTRAINT uq_invoices_series_number UNIQUE (series, number)
 );
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_invoices_date' AND object_id = OBJECT_ID(N'dbo.invoices'))
@@ -112,14 +105,12 @@ CREATE TABLE dbo.invoice_lines (
     book_name  NVARCHAR(300) NULL,
     unit       NVARCHAR(20)  NULL,
     qty        INT           NOT NULL CONSTRAINT ck_il_qty CHECK (qty > 0),
-    returned_qty INT         NOT NULL CONSTRAINT df_il_returned DEFAULT 0,   -- số lượng khách đã trả lại
+    returned_qty INT         NOT NULL CONSTRAINT df_il_returned DEFAULT 0,   
     unit_price BIGINT        NOT NULL,
     amount     BIGINT        NOT NULL
 );
 GO
 
--- 2.7 Sổ kho: OPENING (tồn đầu), IMPORT (nhập, qty dương), SALE (bán, qty âm).
---     Báo cáo và thống kê đều tính từ bảng này.
 IF OBJECT_ID(N'dbo.stock_movements', N'U') IS NULL
 CREATE TABLE dbo.stock_movements (
     id         BIGINT IDENTITY(1,1) CONSTRAINT pk_stock_movements PRIMARY KEY,
@@ -137,7 +128,6 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_mv_date' AND object_i
     CREATE INDEX ix_mv_date ON dbo.stock_movements(move_date);
 GO
 
--- 2.8 Cấu hình hệ thống (thông tin hóa đơn, người ký báo cáo, bộ đếm số hóa đơn)
 IF OBJECT_ID(N'dbo.settings', N'U') IS NULL
 CREATE TABLE dbo.settings (
     id  NVARCHAR(100) NOT NULL CONSTRAINT pk_settings PRIMARY KEY,
@@ -145,7 +135,6 @@ CREATE TABLE dbo.settings (
 );
 GO
 
--- 2.9 Nhật ký hoạt động: ai làm gì, lúc nào (created_at là giờ Thành phố Hồ Chí Minh do backend ghi)
 IF OBJECT_ID(N'dbo.activity_logs', N'U') IS NULL
 CREATE TABLE dbo.activity_logs (
     id         BIGINT IDENTITY(1,1) CONSTRAINT pk_activity_logs PRIMARY KEY,
@@ -160,7 +149,6 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_activity_created' AND
     CREATE INDEX ix_activity_created ON dbo.activity_logs(created_at);
 GO
 
--- 2.10 Trả sách: khách trả lại sách đã mua theo hóa đơn (sổ kho ghi loại RETURN, cộng lại tồn kho)
 IF OBJECT_ID(N'dbo.book_returns', N'U') IS NULL
 CREATE TABLE dbo.book_returns (
     id          BIGINT IDENTITY(1,1) CONSTRAINT pk_book_returns PRIMARY KEY,
@@ -187,7 +175,6 @@ CREATE TABLE dbo.book_return_lines (
 );
 GO
 
--- 2.11 Nâng cấp CSDL tạo từ phiên bản cũ (CSDL mới tạo thì các lệnh dưới đây không làm gì)
 IF COL_LENGTH('dbo.invoices', 'seller_name') IS NULL
     ALTER TABLE dbo.invoices ADD seller_name NVARCHAR(100) NULL;
 GO
@@ -201,9 +188,6 @@ BEGIN
 END
 GO
 
-/* ====================== 3. DỮ LIỆU KHỞI TẠO ======================== */
-
--- 3.1 Cấu hình
 INSERT INTO dbo.settings (id, val)
 SELECT v.id, v.val FROM (VALUES
   (N'org.parent',N'ĐẠI HỌC TRÀ VINH'),
@@ -225,7 +209,6 @@ SELECT v.id, v.val FROM (VALUES
 WHERE NOT EXISTS (SELECT 1 FROM dbo.settings s WHERE s.id = v.id);
 GO
 
--- 3.2 Tài khoản mẫu (mật khẩu mã hóa BCrypt): admin/admin123, thukho/thukho123, banhang/banhang123
 INSERT INTO dbo.app_users (username, password_hash, full_name, role, enabled)
 SELECT v.username, v.password_hash, v.full_name, v.role, v.enabled FROM (VALUES
   (N'admin',N'$2b$10$EGx9YMCWo5DE6r.yf6NGcOG8UEup3ifb.t7HBDh4sZCHJwpzEbtD6',N'Quản trị viên',N'ADMIN',1),
@@ -235,7 +218,6 @@ SELECT v.username, v.password_hash, v.full_name, v.role, v.enabled FROM (VALUES
 WHERE NOT EXISTS (SELECT 1 FROM dbo.app_users u WHERE u.username = v.username);
 GO
 
--- 3.3 Thể loại, nhà cung cấp, 116 đầu sách và sổ kho tháng 09/2026 (chỉ nhập khi bảng sách đang trống)
 IF NOT EXISTS (SELECT 1 FROM dbo.books)
 BEGIN
     SET NOCOUNT ON;
@@ -243,7 +225,6 @@ BEGIN
         supplier NVARCHAR(150), category NVARCHAR(150), code NVARCHAR(20), name NVARCHAR(300), unit NVARCHAR(20),
         import_price BIGINT, sale_price BIGINT, opening INT, imported INT, sold INT);
 
-    -- (nhà cung cấp, thể loại, mã sách, tên sách, ĐVT, giá nhập, giá bán, tồn đầu kỳ, nhập trong kỳ, bán trong kỳ)
     INSERT INTO @seed VALUES
   (N'Fahasa',N'Achievers',N'FH0001',N'Achievers A2',N'Quyển',207000,233000,40,25,19),
   (N'Fahasa',N'Achievers',N'FH0002',N'Achievers B1',N'Quyển',207000,233000,17,0,0),
@@ -387,9 +368,6 @@ BEGIN
 END
 GO
 
-/* ================== 4. VIEW VÀ STORED PROCEDURE ==================== */
-
--- 4.1 Thông tin sách đầy đủ: mã sách, tên, thể loại, nhà cung cấp, tồn kho, đơn giá (dùng khi bán hàng)
 CREATE OR ALTER VIEW dbo.v_book_info AS
 SELECT b.id, b.code AS ma_sach, b.name AS ten_sach, c.name AS the_loai, s.name AS nha_cung_cap,
        b.unit AS dvt, b.import_price AS gia_nhap, b.sale_price AS don_gia, b.stock AS ton_kho, b.min_stock AS ton_toi_thieu, b.active
@@ -398,14 +376,12 @@ JOIN dbo.categories c ON c.id = b.category_id
 JOIN dbo.suppliers  s ON s.id = b.supplier_id;
 GO
 
--- 4.2 Sách sắp hết hoặc hết hàng
 CREATE OR ALTER VIEW dbo.v_low_stock AS
 SELECT ma_sach, ten_sach, the_loai, nha_cung_cap, ton_kho, ton_toi_thieu
 FROM dbo.v_book_info
 WHERE active = 1 AND ton_kho <= ton_toi_thieu;
 GO
 
--- 4.3 Báo cáo chi tiết theo tháng (đúng các cột của file Excel). @NhaCungCap = NULL: tất cả nhà cung cấp
 CREATE OR ALTER PROCEDURE dbo.sp_BaoCaoThang
     @Thang INT, @Nam INT, @NhaCungCap BIGINT = NULL
 AS
@@ -438,7 +414,6 @@ BEGIN
 END
 GO
 
--- 4.4 Thống kê doanh thu: @Loai = 'DAY' (theo ngày trong tháng), 'MONTH' (theo tháng trong năm), 'YEAR' (theo năm)
 CREATE OR ALTER PROCEDURE dbo.sp_ThongKeDoanhThu
     @Loai NVARCHAR(10), @Nam INT, @Thang INT = NULL
 AS
@@ -468,7 +443,6 @@ BEGIN
 END
 GO
 
--- 4.5 Top đầu sách bán chạy trong khoảng ngày
 CREATE OR ALTER PROCEDURE dbo.sp_TopSachBanChay
     @TuNgay DATE, @DenNgay DATE, @Top INT = 10
 AS
@@ -483,7 +457,7 @@ BEGIN
 END
 GO
 
-/* ========================= 5. TRUY VẤN MẪU =========================
+/* ========================= TRUY VẤN =========================
 -- Tra cứu sách khi bán hàng (mã, thể loại, nhà cung cấp, tồn kho, đơn giá)
 SELECT ma_sach, ten_sach, the_loai, nha_cung_cap, ton_kho, don_gia FROM dbo.v_book_info WHERE ma_sach = 'FH0007';
 

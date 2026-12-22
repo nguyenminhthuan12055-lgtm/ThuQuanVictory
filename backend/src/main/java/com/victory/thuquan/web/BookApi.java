@@ -35,7 +35,6 @@ public class BookApi {
         this.books = books; this.service = service; this.activity = activity;
     }
 
-    /** Tra cứu khi bán hàng: mã, tên, thể loại, nhà cung cấp, tồn kho, đơn giá (mọi vai trò, không có giá nhập). */
     @GetMapping("/search")
     public List<BookDto> search(@RequestParam(defaultValue = "") String q) {
         return books.search(q.trim(), PageRequest.of(0, 20)).stream().map(b -> BookDto.of(b, false)).toList();
@@ -72,7 +71,6 @@ public class BookApi {
         return after;
     }
 
-    /** Xóa nếu chưa có giao dịch, ngược lại chuyển sang ngừng kinh doanh. */
     @DeleteMapping("/{id}")
     public Map<String, Object> delete(@PathVariable Long id) {
         Book b = books.findById(id).orElseThrow();
@@ -84,7 +82,6 @@ public class BookApi {
 
     private static long nz(Long v) { return v == null ? 0 : v; }
 
-    /** Liệt kê các trường đã thay đổi, ví dụ "Giá bán: 25.000 → 26.000". */
     private static String changes(BookDto a, BookDto b) {
         List<String> c = new ArrayList<>();
         if (!Objects.equals(a.name(), b.name())) c.add("Tên: \"" + a.name() + "\" → \"" + b.name() + "\"");

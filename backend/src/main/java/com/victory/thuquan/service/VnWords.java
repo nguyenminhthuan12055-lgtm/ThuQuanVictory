@@ -3,7 +3,6 @@ package com.victory.thuquan.service;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Đọc số tiền thành chữ tiếng Việt: 14628000 -> "Mười bốn triệu sáu trăm hai mươi tám nghìn đồng". */
 public final class VnWords {
     private static final String[] DIGIT = {"không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"};
     private static final String[] UNIT = {"", "nghìn", "triệu", "tỷ", "nghìn tỷ", "triệu tỷ", "tỷ tỷ"};

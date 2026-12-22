@@ -19,7 +19,6 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** Chỉ ADMIN (cấu hình trong SecurityConfig: /api/admin/**). */
 @RestController
 @RequestMapping("/api/admin")
 public class ActivityApi {
