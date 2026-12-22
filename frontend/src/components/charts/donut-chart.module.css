@@ -1,0 +1,49 @@
+.figure { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 22px 32px; min-width: 0; color: var(--foreground); }
+.figure:not([data-legend]) { justify-content: center; }
+
+.srOnly {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ===== Vành khuyên ===== */
+.ring { position: relative; flex: none; max-width: 100%; aspect-ratio: 1; outline: none; border-radius: 50%; }
+.ring:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.track { fill: none; stroke: var(--chart-grid); transition: opacity .3s ease; }
+.track[data-idle] { opacity: 0; }
+
+.segment { fill: var(--slice); cursor: pointer; transition: opacity .2s ease; }
+.segment[data-dim] { opacity: .32; }
+
+/* Chữ ở giữa: mỗi mục là một "readout", mục đang chọn lăn vào */
+.center {
+  position: absolute; top: 50%; left: 50%; width: var(--inner); aspect-ratio: 1; transform: translate(-50%, -50%);
+  display: grid; place-items: center; border-radius: 50%; overflow: hidden; pointer-events: none;
+}
+.readout { grid-area: 1 / 1; display: grid; justify-items: center; gap: 1px; max-width: 86%; text-align: center; font-variant-numeric: tabular-nums; }
+.centerLabel { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--chart-muted); }
+.centerValue { font-size: 24px; font-weight: 650; line-height: 1.15; letter-spacing: -.01em; }
+.centerMeta { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--chart-muted); }
+
+/* ===== Chú thích: chấm màu, tên, giá trị, phần trăm ===== */
+.legend { flex: 1 1 260px; min-width: 240px; max-width: 520px; margin: 0; padding: 0; list-style: none; display: grid; }
+.item { overflow: hidden; }
+.row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px;
+  width: 100%; min-height: 40px; padding: 6px 10px; border: 0; border-radius: 8px;
+  background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  transition: background .15s ease, opacity .2s ease;
+}
+.row:hover, .row[data-active] { background: var(--hover); }
+.row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.row[data-pinned] { background: var(--hover); box-shadow: inset 0 0 0 1px var(--border); }
+.row[data-hidden] { opacity: .45; }
+.row[data-hidden] .rowLabel { text-decoration: line-through; }
+
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--slice); }
+.rowText { display: grid; min-width: 0; }
+.rowLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.rowMembers { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--chart-muted); }
+.rowValue { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--chart-muted); text-align: right; }
+.rowShare { min-width: 44px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }

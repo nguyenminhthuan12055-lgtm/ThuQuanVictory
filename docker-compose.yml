@@ -1,0 +1,63 @@
+services:
+  # 1. SQL Server
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: thuquan-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Victory@2026"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  # 2. Chạy file database/database.sql (tạo database, bảng, dữ liệu 116 sách...). Chạy xong tự thoát.
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: thuquan-db-init
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./database:/init:ro
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - "sed '1s/^\\xEF\\xBB\\xBF//' /init/database.sql > /tmp/db.sql && /opt/mssql-tools18/bin/sqlcmd -C -S db -U sa -P 'Victory@2026' -f 65001 -b -i /tmp/db.sql"
+    restart: "no"
+
+  # 3. Backend: Spring Boot REST API
+  backend:
+    build: ./backend
+    container_name: thuquan-backend
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      DB_HOST: db
+      DB_PORT: "1433"
+      DB_NAME: ThuQuanVictory
+      DB_USER: sa
+      DB_PASSWORD: "Victory@2026"
+      JWT_SECRET: "doi-chuoi-bi-mat-nay-khi-trien-khai-thuc-te-0123456789"
+    ports:
+      - "8081:8080"
+    restart: unless-stopped
+
+  # 4. Frontend: React build, phục vụ bằng nginx và chuyển /api sang backend
+  frontend:
+    build: ./frontend
+    container_name: thuquan-frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+volumes:
+  sqldata:

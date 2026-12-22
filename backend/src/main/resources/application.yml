@@ -1,0 +1,17 @@
+server:
+  port: 8080
+spring:
+  datasource:
+    url: jdbc:sqlserver://${DB_HOST:localhost}:${DB_PORT:1433};databaseName=${DB_NAME:ThuQuanVictory};encrypt=true;trustServerCertificate=true
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:Victory@2026}
+  jpa:
+    hibernate:
+      ddl-auto: none        # CSDL được tạo bằng file database/database.sql
+    properties:
+      hibernate:
+        use_nationalized_character_data: true
+app:
+  jwt:
+    secret: ${JWT_SECRET:thuquan-victory-dev-secret-doi-khi-trien-khai-0123456789}
+    hours: 8
