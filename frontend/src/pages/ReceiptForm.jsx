@@ -4,7 +4,6 @@ import { api } from '../api.js';
 import { money, todayISO } from '../utils.js';
 import { Err } from '../components/Alert.jsx';
 
-// Nhập kho: hiện toàn bộ sách, chỉ cần gõ số lượng nhập vào ô của từng sách.
 export default function ReceiptForm() {
   const nav = useNavigate();
   const [books, setBooks] = useState([]);
@@ -12,12 +11,12 @@ export default function ReceiptForm() {
   const [sups, setSups] = useState([]);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
-  const [supplierId, setSupplierId] = useState('');      // vừa lọc danh sách vừa ghi trên phiếu
+  const [supplierId, setSupplierId] = useState('');      
   const [onlyEntered, setOnlyEntered] = useState(false);
   const [date, setDate] = useState(todayISO());
   const [note, setNote] = useState('');
-  const [qty, setQty] = useState({});                     // id sách -> số lượng nhập
-  const [price, setPrice] = useState({});                 // id sách -> giá nhập sửa tay (mặc định: giá nhập hiện tại)
+  const [qty, setQty] = useState({});                     
+  const [price, setPrice] = useState({});                 
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const tableRef = useRef(null);
@@ -42,7 +41,6 @@ export default function ReceiptForm() {
 
   const setNum = (setter, id, v) => setter((m) => ({ ...m, [id]: Math.max(0, parseInt(v, 10) || 0) }));
 
-  // Enter ở ô số lượng: chuyển xuống ô số lượng của dòng kế tiếp
   const onKey = (e) => {
     if (e.key !== 'Enter') return;
     e.preventDefault();

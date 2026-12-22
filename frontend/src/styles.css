@@ -1,7 +1,4 @@
-/* =====================================================================
-   BẢNG MÀU — chế độ tối (mặc định) và sáng. Chỉ cần sửa ở đây để đổi màu cả web.
-   Thanh bên trái (.side) luôn dùng màu tối ở cả hai chế độ.
-   ===================================================================== */
+
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;

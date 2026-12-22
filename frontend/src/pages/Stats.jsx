@@ -5,7 +5,6 @@ import { Err } from '../components/Alert.jsx';
 
 const pad = (n) => String(n).padStart(2, '0');
 
-// Nhãn kỳ thống kê hiển thị trên tiêu đề, lấy từ kết quả backend trả về
 const periodLabel = (d) => {
   if (d.type === 'day') return `ngày ${pad(d.day)}/${pad(d.month)}/${d.year}`;
   if (d.type === 'month') return `tháng ${d.month}/${d.year}`;
@@ -21,7 +20,6 @@ export default function Stats() {
   const [d, setD] = useState(null);
   const [err, setErr] = useState('');
 
-  // Số ngày của tháng đang chọn; nếu đổi sang tháng ngắn hơn thì ngày được thu về ngày cuối tháng
   const daysInMonth = new Date(Number(year) || now.getFullYear(), Number(month), 0).getDate();
   const dayEff = Math.min(Number(day), daysInMonth);
 

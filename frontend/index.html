@@ -11,14 +11,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b0b0e" />
     <script>
-      // đặt chế độ sáng/tối trước khi vẽ trang để không bị nháy màu
       try { var t = localStorage.getItem('tqv-theme'); document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark'; } catch (e) { document.documentElement.dataset.theme = 'dark'; }
     </script>
     <title>Thư quán Victory</title>
   </head>
   <body>
     <div id="root"></div>
-    <!-- Phải trỏ chính xác vào /src/main.jsx như thế này -->
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

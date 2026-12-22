@@ -13,7 +13,6 @@ export default function Login() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // Nếu đã đăng nhập thì tự động chuyển về trang chủ
   if (user) return <Navigate to="/" replace />;
 
   async function submit(event) {
@@ -56,7 +55,9 @@ export default function Login() {
       </section>
 
       <section className="auth-main">
-        <div className="auth-theme"><ThemeSwitch /></div>
+        <div className="auth-theme">
+          <ThemeSwitch />
+        </div>
         <form className="auth-card" onSubmit={submit}>
           <span className="auth-card-icon">
             <KeyRound size={20} />

@@ -4,7 +4,6 @@ import { api } from '../api.js';
 import { daysAgoISO, fmtDate, money, todayISO } from '../utils.js';
 import { Err } from '../components/Alert.jsx';
 
-// Trả sách: chọn hóa đơn đã bán, nhập số lượng khách trả lại cho từng sách.
 export default function ReturnForm() {
   const nav = useNavigate();
   const [sp] = useSearchParams();
@@ -13,7 +12,7 @@ export default function ReturnForm() {
   const [kw, setKw] = useState('');
   const [list, setList] = useState([]);
   const [inv, setInv] = useState(null);
-  const [qty, setQty] = useState({});      // id dòng hóa đơn -> số lượng trả
+  const [qty, setQty] = useState({});      
   const [reason, setReason] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -24,7 +23,6 @@ export default function ReturnForm() {
   useEffect(() => {
     loadList();
     if (sp.get('invoice')) choose(sp.get('invoice'));
-    /* eslint-disable-next-line */
   }, []);
 
   const shown = list.filter((i) => {

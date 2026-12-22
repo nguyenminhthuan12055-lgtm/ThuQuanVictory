@@ -3,7 +3,6 @@ import { Link, useSearchParams } from "react-router-dom";
 import { api, download } from "../api.js";
 import { money } from "../utils.js";
 
-// Báo cáo in A4 ngang, Times New Roman, đúng các cột như file Excel mẫu.
 const CSS = `
   @page { size: A4 landscape; margin: 10mm 8mm; }
   .rp-wrap{font-family:"Times New Roman",Times,serif;font-size:10.5pt;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}

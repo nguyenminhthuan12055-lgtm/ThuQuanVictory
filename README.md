@@ -43,22 +43,22 @@ Lần đầu mất vài phút. Khi các dịch vụ chạy xong, mở **http://l
 
 ## Tài khoản mẫu (nên đổi mật khẩu trong mục Tài khoản)
 
-| Tài khoản | Mật khẩu | Vai trò |
-|---|---|---|
-| admin | admin123 | Admin: quản lý tài khoản, cấu hình + mọi chức năng |
-| thukho | thukho123 | Quản lý / Thủ kho: sách, thể loại, nhà cung cấp, nhập kho, thống kê, báo cáo, bán hàng |
-| banhang | banhang123 | Nhân viên: bán hàng, xem và in hóa đơn |
+| Tài khoản | Mật khẩu   | Vai trò                                                                                |
+| --------- | ---------- | -------------------------------------------------------------------------------------- |
+| admin     | admin123   | Admin: quản lý tài khoản, cấu hình + mọi chức năng                                     |
+| thukho    | thukho123  | Quản lý / Thủ kho: sách, thể loại, nhà cung cấp, nhập kho, thống kê, báo cáo, bán hàng |
+| banhang   | banhang123 | Nhân viên: bán hàng, xem và in hóa đơn                                                 |
 
 ## Cơ sở dữ liệu
 
-| Bảng | Nội dung |
-|---|---|
-| `books` | Sách: mã, tên, thể loại, nhà cung cấp, ĐVT, giá nhập, giá bán, tồn kho, tồn tối thiểu |
-| `categories`, `suppliers` | Thể loại sách, nhà cung cấp (kèm tiền tố mã sách) |
-| `invoices`, `invoice_lines` | Hóa đơn bán hàng và chi tiết |
-| `receipts`, `receipt_lines` | Phiếu nhập kho và chi tiết |
-| `stock_movements` | Sổ kho (tồn đầu, nhập, bán): nguồn tính báo cáo và thống kê |
-| `app_users`, `settings` | Tài khoản (mật khẩu BCrypt), cấu hình hệ thống |
+| Bảng                        | Nội dung                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------- |
+| `books`                     | Sách: mã, tên, thể loại, nhà cung cấp, ĐVT, giá nhập, giá bán, tồn kho, tồn tối thiểu |
+| `categories`, `suppliers`   | Thể loại sách, nhà cung cấp (kèm tiền tố mã sách)                                     |
+| `invoices`, `invoice_lines` | Hóa đơn bán hàng và chi tiết                                                          |
+| `receipts`, `receipt_lines` | Phiếu nhập kho và chi tiết                                                            |
+| `stock_movements`           | Sổ kho (tồn đầu, nhập, bán): nguồn tính báo cáo và thống kê                           |
+| `app_users`, `settings`     | Tài khoản (mật khẩu BCrypt), cấu hình hệ thống                                        |
 
 Quan hệ chính: `books` N-1 `categories`, `books` N-1 `suppliers`, `invoice_lines` N-1 `invoices`,
 `receipt_lines` N-1 `receipts`, `stock_movements` N-1 `books`.
@@ -67,11 +67,11 @@ View: `v_book_info`, `v_low_stock`. Stored procedure: `sp_BaoCaoThang`, `sp_Thon
 
 ## Phân quyền API
 
-| Nhóm API | ADMIN | MANAGER | STAFF |
-|---|---|---|---|
-| `/api/books/search`, `/api/invoices/**`, `/api/dashboard` | có | có | có |
-| `/api/books/**`, `/api/categories`, `/api/suppliers`, `/api/receipts`, `/api/stats`, `/api/reports` | có | có | không |
-| `/api/admin/**` (tài khoản, cấu hình) | có | không | không |
+| Nhóm API                                                                                            | ADMIN | MANAGER | STAFF |
+| --------------------------------------------------------------------------------------------------- | ----- | ------- | ----- |
+| `/api/books/search`, `/api/invoices/**`, `/api/dashboard`                                           | có    | có      | có    |
+| `/api/books/**`, `/api/categories`, `/api/suppliers`, `/api/receipts`, `/api/stats`, `/api/reports` | có    | có      | không |
+| `/api/admin/**` (tài khoản, cấu hình)                                                               | có    | không   | không |
 
 ## Khi in hóa đơn và báo cáo
 
@@ -93,13 +93,13 @@ Nhật ký lưu trong bảng `activity_logs` (backend tự tạo bảng nếu ch
 
 ## Phân quyền (theo yêu cầu giáo viên)
 
-| Chức năng | Nhân viên bán hàng (user) | Quản kho | Admin |
-|---|---|---|---|
-| Bán hàng, in hóa đơn của chính mình | có | có | có |
-| Dashboard, danh sách hóa đơn, trả sách | không | có | có |
-| Nhập dữ liệu: sách, thể loại, nhà cung cấp, nhập kho | không | có | có |
-| Thống kê, lập báo cáo, xuất Excel | không | có | có |
-| Tài khoản, cấu hình, nhật ký hoạt động, lưu lượng truy cập | không | không | có |
+| Chức năng                                                  | Nhân viên bán hàng (user) | Quản kho | Admin |
+| ---------------------------------------------------------- | ------------------------- | -------- | ----- |
+| Bán hàng, in hóa đơn của chính mình                        | có                        | có       | có    |
+| Dashboard, danh sách hóa đơn, trả sách                     | không                     | có       | có    |
+| Nhập dữ liệu: sách, thể loại, nhà cung cấp, nhập kho       | không                     | có       | có    |
+| Thống kê, lập báo cáo, xuất Excel                          | không                     | có       | có    |
+| Tài khoản, cấu hình, nhật ký hoạt động, lưu lượng truy cập | không                     | không    | có    |
 
 ## Các chức năng bổ sung
 
@@ -115,4 +115,3 @@ Nhật ký lưu trong bảng `activity_logs` (backend tự tạo bảng nếu ch
 - **Nhật ký hoạt động**: bấm chọn từng tài khoản để xem tài khoản đó đã làm gì, kèm bảng tổng số lần theo từng loại thao tác.
 
 CSDL đã có sẵn được nâng cấp tự động khi backend khởi động (thêm cột, bảng trả sách). Phần tương ứng cũng nằm trong `database/database.sql`.
-

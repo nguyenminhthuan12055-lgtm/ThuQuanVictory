@@ -1,6 +1,5 @@
 export const money = (n) => Number(n || 0).toLocaleString('vi-VN');
 
-// '2026-09-23' -> '23/09/2026'
 export const fmtDate = (d) => {
   if (!d) return '';
   const [y, m, day] = String(d).slice(0, 10).split('-');
@@ -21,7 +20,6 @@ export const debounce = (fn, ms) => {
   return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
 };
 
-// '2026-11-22T14:05:09.123' -> '22/11/2026 14:05:09' (giờ đã là giờ Việt Nam từ backend, không đổi múi giờ)
 export const fmtDateTime = (s) => {
   if (!s) return '';
   const [d, t] = String(s).split('T');
@@ -29,7 +27,6 @@ export const fmtDateTime = (s) => {
   return `${day}/${m}/${y} ${(t || '').slice(0, 8)}`;
 };
 
-// Ngày cách hôm nay n ngày, dạng YYYY-MM-DD
 export const daysAgoISO = (n) => {
   const d = new Date();
   d.setDate(d.getDate() - n);
@@ -37,7 +34,6 @@ export const daysAgoISO = (n) => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 };
 
-// Số tiền / số lượng rút gọn cho biểu đồ: 1.250.000 -> "1,3 tr"
 export const shortNum = (v) => {
   const n = Number(v) || 0;
   if (n >= 1e9) return (n / 1e9).toFixed(1).replace('.', ',') + ' tỷ';
@@ -46,7 +42,6 @@ export const shortNum = (v) => {
   return String(n);
 };
 
-// So sánh hai giá trị thật: hiện chênh lệch tuyệt đối; chỉ hiện % khi kỳ trước lớn hơn 0 (không bịa % khi chia cho 0)
 export const diff = (cur, prev, unit) => {
   cur = Number(cur) || 0; prev = Number(prev) || 0;
   const d = cur - prev;

@@ -22,7 +22,7 @@ export default function Books() {
   };
   useEffect(() => {
     api('/categories').then(setCats); api('/suppliers').then(setSups);
-    load(); /* eslint-disable-next-line */
+    load(); 
   }, []);
 
   const del = async (b) => {

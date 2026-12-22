@@ -13,7 +13,6 @@ const codeOf = (name) =>
     .slice(0, 3)
     .toUpperCase();
 
-// Dùng chung cho Thể loại sách (kind="categories") và Nhà cung cấp (kind="suppliers")
 export default function Catalog({ kind }) {
   const isCat = kind === "categories";
   const [items, setItems] = useState([]);
@@ -33,7 +32,7 @@ export default function Catalog({ kind }) {
   useEffect(() => {
     setMsg("");
     setErr("");
-    load(); /* eslint-disable-next-line */
+    load();
   }, [kind]);
 
   const run = async (fn, ok) => {

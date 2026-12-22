@@ -4,7 +4,6 @@ import { useLocation } from 'react-router-dom';
 const KEY = 'tqv-theme';
 const ThemeCtx = createContext({ theme: 'dark', setTheme: () => {}, toggle: () => {} });
 
-// Lần đầu vào web: mặc định chế độ tối (giống mẫu). Sau đó nhớ lựa chọn của người dùng.
 const readSaved = () => {
   try { const v = localStorage.getItem(KEY); return v === 'light' || v === 'dark' ? v : 'dark'; } catch { return 'dark'; }
 };
@@ -12,7 +11,6 @@ const readSaved = () => {
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(readSaved);
   const { pathname } = useLocation();
-  // Trang in hóa đơn / báo cáo luôn dùng nền sáng để in cho đúng
   const applied = pathname.startsWith('/print/') ? 'light' : theme;
 
   useLayoutEffect(() => {

@@ -4,7 +4,6 @@ import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { money } from '../utils.js';
 
-// Trang in hóa đơn: bố cục theo hóa đơn mẫu (PDF), khổ A4 dọc, lặp phần đầu khi sang trang 2.
 const CSS = `
   @page { size: A4 portrait; margin: 14mm 14mm 24mm 14mm;
           @bottom-right { content: "Trang " counter(page) " / " counter(pages); font: italic 9pt "Times New Roman", serif; color: #1f4e5f; } }

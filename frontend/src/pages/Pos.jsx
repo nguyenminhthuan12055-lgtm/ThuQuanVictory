@@ -14,10 +14,9 @@ export default function Pos() {
   const [buyer, setBuyer] = useState(emptyBuyer);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const [hi, setHi] = useState(-1);   // dòng kết quả đang được đánh dấu (chọn bằng phím ↑ ↓)
+  const [hi, setHi] = useState(-1);   
   const inputRef = useRef(null);
 
-  // tìm sách sau khi ngừng gõ 200ms
   useEffect(() => {
     const kw = q.trim();
     if (!kw) { setFound([]); return; }
@@ -27,10 +26,8 @@ export default function Pos() {
     return () => clearTimeout(t);
   }, [q]);
 
-  // luôn đánh dấu kết quả đầu tiên để bấm Enter là thêm vào giỏ
   useEffect(() => { setHi(found.length ? 0 : -1); }, [found]);
 
-  // thêm sách vào giỏ nhưng vẫn giữ con trỏ ở ô tìm kiếm để gõ tiếp
   const addAndStay = (b) => {
     add(b);
     if (inputRef.current) { inputRef.current.focus(); inputRef.current.select(); }
@@ -61,7 +58,6 @@ export default function Pos() {
     if (!kw) return;
     const r = await api('/books/search?q=' + encodeURIComponent(kw));
     setFound(r);
-    // ưu tiên mã sách trùng khớp, rồi đến dòng đang đánh dấu, cuối cùng là kết quả đầu tiên
     const exact = r.find((b) => b.code.toLowerCase() === kw.toLowerCase());
     const hit = exact || (found.length === r.length && hi >= 0 ? r[hi] : null) || r[0];
     if (hit && hit.stock > 0) { add(hit); setQ(''); }
